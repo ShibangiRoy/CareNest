@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from starlette.datastructures import Headers
 
-from api.index import api, app
+from api.index import PAGE, api, app
 from backend.server import PostgresConnection
 
 
@@ -18,6 +18,16 @@ class FakeRequest:
 
 
 class VercelAdapterTests(unittest.TestCase):
+    def test_homepage_has_no_stray_newline_marker(self):
+        markup = PAGE.read_text(encoding="utf-8")
+        self.assertNotIn(r"\n</head>", markup)
+
+    def test_dark_mode_greeting_has_contrast_on_light_hero(self):
+        markup = PAGE.read_text(encoding="utf-8")
+        self.assertIn(
+            ":root[data-theme=dark] .hero h1{color:#1A3E60!important}", markup
+        )
+
     def test_homepage_is_served_by_fastapi_root_route(self):
         class HomeRequest(FakeRequest):
             url = SimpleNamespace(path="/", query="")

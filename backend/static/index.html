@@ -216,7 +216,6 @@ Error generating stack: `+e.message+`
     const roleSelect=document.querySelector('select[aria-label="Switch view"]');
     const roleLabel=roleSelect?.closest("label");
     if(!roleLabel)return;
-    if(!roleLabel.hidden)roleLabel.hidden=true;
     const controls=roleLabel.parentElement;
     let signOut=controls.querySelector(".cn-sign-out");
     if(!signOut){signOut=document.createElement("button");signOut.type="button";signOut.className="cn-sign-out";signOut.addEventListener("click",async()=>{signOut.disabled=true;try{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"})}finally{window.location.reload()}});controls.append(signOut)}

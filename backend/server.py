@@ -391,6 +391,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         try:
             path = urlparse(self.path).path.rstrip("/") or "/"
+            if path == "/assets/carenest-welcome.mp4":
+                video = ROOT / "static" / "carenest-welcome.mp4"
+                if not video.is_file():
+                    raise APIError(404, "CareNest welcome video is not installed.")
+                raw = video.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+                self.end_headers()
+                self.wfile.write(raw)
+                return
             if path in {"/", "/CareNest.html"}:
                 page = ROOT / "static" / "index.html"
                 if not page.is_file():

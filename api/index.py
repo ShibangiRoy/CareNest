@@ -11,6 +11,7 @@ from backend.server import DATABASE_URL, Handler, init_db
 
 app = FastAPI(title="CareNest API", docs_url=None, redoc_url=None)
 PAGE = Path(__file__).resolve().parents[1] / "backend" / "static" / "index.html"
+VIDEO = PAGE.parent / "carenest-welcome.mp4"
 
 
 class FunctionHandler(Handler):
@@ -36,6 +37,11 @@ def ensure_schema():
 @app.get("/CareNest.html")
 async def home():
     return FileResponse(PAGE, media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/assets/carenest-welcome.mp4")
+async def welcome_video():
+    return FileResponse(VIDEO, media_type="video/mp4", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @app.api_route("/api", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])

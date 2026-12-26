@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local and production database files
+backend/*.sqlite3
+backend/*.sqlite3-*
+*.db
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Build output and dependencies
+node_modules/
+build/
+dist/
+out/
+.next/
+
+# Temporary inspection inputs and local artifacts
+_inspection/
+*.log
+*.tmp
+*.bak
+Thumbs.db
+Desktop.ini

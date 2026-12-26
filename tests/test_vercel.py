@@ -1,0 +1,62 @@
+import asyncio
+import unittest
+from types import SimpleNamespace
+
+from starlette.datastructures import Headers
+
+from api.index import api, app
+from backend.server import PostgresConnection
+
+
+class FakeRequest:
+    method = "GET"
+    headers = Headers({})
+    url = SimpleNamespace(path="/api/health", query="")
+
+    async def body(self):
+        return b""
+
+
+class VercelAdapterTests(unittest.TestCase):
+    def test_fastapi_dispatches_existing_health_handler(self):
+        response = asyncio.run(api(FakeRequest()))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'"service": "CareNest API"', response.body)
+
+    def test_postgres_sql_translates_placeholders_and_ignores(self):
+        sql = PostgresConnection.translate(
+            "INSERT OR IGNORE INTO doctors(name) VALUES(?)"
+        )
+        self.assertEqual(sql, "INSERT INTO doctors(name) VALUES(%s)")
+
+    def test_postgres_ignore_insert_keeps_returning_after_conflict_clause(self):
+        class Cursor:
+            rowcount = 1
+
+            def fetchone(self):
+                return {"id": 17}
+
+        class Connection:
+            def __init__(self):
+                self.sql = None
+
+            def execute(self, sql, params):
+                self.sql = sql
+                return Cursor()
+
+        connection = Connection()
+        result = PostgresConnection(connection).execute(
+            "INSERT OR IGNORE INTO doctors(name) VALUES(?)", ("Dr. Test",)
+        )
+        self.assertEqual(
+            connection.sql,
+            "INSERT INTO doctors(name) VALUES(%s) ON CONFLICT DO NOTHING RETURNING id",
+        )
+        self.assertEqual(result.lastrowid, 17)
+
+    def test_api_routes_are_registered(self):
+        self.assertTrue(any(route.path == "/api/{path:path}" for route in app.routes))
+
+
+if __name__ == "__main__":
+    unittest.main()

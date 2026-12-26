@@ -18,6 +18,14 @@ class FakeRequest:
 
 
 class VercelAdapterTests(unittest.TestCase):
+    def test_homepage_is_served_by_fastapi_root_route(self):
+        class HomeRequest(FakeRequest):
+            url = SimpleNamespace(path="/", query="")
+
+        response = asyncio.run(api(HomeRequest()))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"CareNest", response.body)
+
     def test_fastapi_dispatches_existing_health_handler(self):
         response = asyncio.run(api(FakeRequest()))
         self.assertEqual(response.status_code, 200)

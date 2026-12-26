@@ -1,8 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "version": 2,
-  "rewrites": [
-    { "source": "/", "destination": "/backend/static/index.html" },
-    { "source": "/CareNest.html", "destination": "/backend/static/index.html" }
-  ]
-}
